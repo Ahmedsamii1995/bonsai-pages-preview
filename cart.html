@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سلة الطلب | مشتل بونساي</title>
+<meta name="description" content="أكمل طلبك من مشتل بونساي — الدفع كاش عند الاستلام.">
+<meta property="og:title" content="سلة الطلب | مشتل بونساي">
+<meta property="og:description" content="أكمل طلبك من مشتل بونساي — الدفع كاش عند الاستلام.">
+<meta property="og:image" content="assets/icon.png">
+<meta name="theme-color" content="#373644">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><span class="wm">بونساي</span><small>مشتل وورد ونباتات · مدينة نصر</small></a>
+  <a class="cartbtn" href="cart.html" aria-label="السلة">🛍 <span id="cartcount">0</span></a>
+</header>
+
+<main class="cartpage">
+  <h1>سلة الطلب</h1>
+  <div id="cartlist"></div>
+  <p class="empty" id="cartempty">السلة فاضية. <a href="index.html">اختار من المنتجات</a>.</p>
+  <form id="orderform" hidden>
+    <h2>بيانات التوصيل</h2>
+    <label>الاسم <input name="name" required autocomplete="name"></label>
+    <label>الموبايل <input name="phone" required inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="tel"></label>
+    <label>المنطقة <select name="area" required><option value="">اختار المنطقة</option><option value="مدينة نصر">مدينة نصر</option><option value="مصر الجديدة">مصر الجديدة</option><option value="النزهة">النزهة</option><option value="العباسية">العباسية</option><option value="عين شمس">عين شمس</option><option value="المعادي">المعادي</option><option value="الزمالك">الزمالك</option><option value="وسط البلد">وسط البلد</option><option value="المهندسين">المهندسين</option><option value="الدقي">الدقي</option><option value="الهرم">الهرم</option><option value="فيصل">فيصل</option><option value="شبرا">شبرا</option><option value="التجمع الأول">التجمع الأول</option><option value="التجمع الخامس">التجمع الخامس</option><option value="مدينتي">مدينتي</option><option value="الشروق">الشروق</option><option value="العبور">العبور</option><option value="6 أكتوبر">6 أكتوبر</option><option value="الشيخ زايد">الشيخ زايد</option><option value="حدائق الأهرام">حدائق الأهرام</option><option value="خارج القاهرة">خارج القاهرة</option></select></label>
+    <label>العنوان بالتفصيل <input name="addr" required placeholder="الشارع، رقم العمارة، الدور، علامة مميزة"></label>
+    <label>ملاحظات (اختياري) <textarea name="notes" rows="2" placeholder="وقت التوصيل المناسب، تغليف معين، كارت إهداء…"></textarea></label>
+    <div class="totals">
+      <div><span>إجمالي المنتجات</span><b id="subtotal">0 ج.م</b></div>
+      <div><span>التوصيل</span><b id="deliveryfee">يتأكد على واتساب</b></div>
+      <div class="grand"><span>الإجمالي</span><b id="grand">0 ج.م</b></div>
+    </div>
+    <p class="note">الدفع كاش عند الاستلام. بعد ما تبعت الطلب على واتساب، المشتل بيأكد التوفر وموعد التوصيل ورسوم المنطقة.</p>
+    <button class="btn primary wide" type="submit">أرسل الطلب على واتساب</button>
+    <button class="btn ghost wide" type="button" id="copyorder">انسخ الطلب</button>
+  </form>
+  <section id="myorders" hidden>
+    <h2>طلباتي</h2>
+    <div id="orderslist"></div>
+  </section>
+</main>
+<footer class="foot">
+  <div class="wm small">بونساي</div>
+  <p>الحديقة الدولية، ٧٤ عمارات عثمان، مدينة نصر، القاهرة</p>
+  <p><a href="tel:01110460148">01110460148</a> · <a href="https://wa.me/201110460148">واتساب</a> · <a href="https://maps.google.com/?q=%D9%85%D8%B4%D8%AA%D9%84+%D8%A8%D9%88%D9%86%D8%B3%D8%A7%D9%8A+%D9%85%D8%AF%D9%8A%D9%86%D8%A9+%D9%86%D8%B5%D8%B1">الخريطة</a></p>
+  <p class="muted">الدفع كاش عند الاستلام · التوصيل داخل القاهرة والجيزة</p>
+  <p class="muted"><a href="articles.html">المقالات</a></p>
+</footer>
+<script src="assets/app.js"></script>
+</body>
+</html>

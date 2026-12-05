@@ -117,7 +117,7 @@
     }).join('');
     var ld = document.createElement('script');
     ld.type = 'application/ld+json';
-    ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: p.n, sku: p.id, image: location.origin + '/' + p.i, description: p.d || p.n, brand: { '@type': 'Brand', name: 'مشتل بونساي' }, offers: { '@type': 'Offer', price: p.p, priceCurrency: 'EGP', availability: 'https://schema.org/' + (Number(p.q) > 0 ? 'InStock' : 'OutOfStock'), url: location.href, seller: { '@type': 'Organization', name: 'مشتل بونساي' } } });
+    ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: p.n, sku: p.id, image: location.origin + '/' + p.i, description: (p.d && p.d.length > 20) ? p.d : (p.n + ' من مشتل بونساي، ' + p.c + ' — مدينة نصر، القاهرة.'), brand: { '@type': 'Brand', name: 'مشتل بونساي' }, offers: { '@type': 'Offer', price: p.p, priceCurrency: 'EGP', availability: 'https://schema.org/' + (Number(p.q) > 0 ? 'InStock' : 'OutOfStock'), url: location.href, seller: { '@type': 'Organization', name: 'مشتل بونساي' } } });
     document.head.appendChild(ld);
   }).catch(notFound);
 })();

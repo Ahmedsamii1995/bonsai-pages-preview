@@ -7,6 +7,11 @@
 <meta name="description" content="مشتل بونساي — ورد ونباتات، مدينة نصر. اطلب على واتساب، الدفع كاش عند الاستلام.">
 <meta property="og:title" content="مشتل بونساي">
 <meta property="og:type" content="product">
+<meta property="og:site_name" content="مشتل بونساي">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:image" content="https://bonsaiegy.vercel.app/assets/icon.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://bonsaiegy.vercel.app/p/view.html">
 <meta name="theme-color" content="#373644">
 <link rel="icon" href="../assets/icon.png">
 <link rel="stylesheet" href="../assets/style.css">
@@ -72,6 +77,25 @@
     for (var i = 0; i < list.length; i++) { if (list[i].id === id) { p = list[i]; break; } }
     if (!p) { notFound(); return; }
     document.title = p.n + ' — ' + money(p.p) + ' | مشتل بونساي';
+    (function () {
+      function setMeta(prop, val) {
+        var el = document.querySelector('meta[property="' + prop + '"]');
+        if (!el) { el = document.createElement('meta'); el.setAttribute('property', prop); document.head.appendChild(el); }
+        el.setAttribute('content', val);
+      }
+      var pdesc = (p.d && p.d.length > 20) ? p.d : (p.n + ' من مشتل بونساي، ' + p.c + ' — مدينة نصر، القاهرة. اطلب على واتساب والدفع عند الاستلام.');
+      var dm = document.querySelector('meta[name="description"]');
+      if (!dm) { dm = document.createElement('meta'); dm.setAttribute('name', 'description'); document.head.appendChild(dm); }
+      dm.setAttribute('content', pdesc);
+      var abs = location.origin + '/' + p.i;
+      setMeta('og:title', p.n + ' — ' + money(p.p) + ' | مشتل بونساي');
+      setMeta('og:description', pdesc);
+      setMeta('og:image', abs);
+      setMeta('og:url', location.href);
+      var can = document.querySelector('link[rel="canonical"]');
+      if (!can) { can = document.createElement('link'); can.setAttribute('rel', 'canonical'); document.head.appendChild(can); }
+      can.setAttribute('href', location.href);
+    })();
     var img = document.getElementById('pimg');
     img.src = '../' + p.i; img.alt = p.n;
     document.getElementById('pname').textContent = p.n;
@@ -93,7 +117,7 @@
     }).join('');
     var ld = document.createElement('script');
     ld.type = 'application/ld+json';
-    ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: p.n, image: location.origin + '/' + p.i, description: p.d || p.n, offers: { '@type': 'Offer', price: p.p, priceCurrency: 'EGP', availability: 'https://schema.org/InStock' } });
+    ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: p.n, sku: p.id, image: location.origin + '/' + p.i, description: p.d || p.n, brand: { '@type': 'Brand', name: 'مشتل بونساي' }, offers: { '@type': 'Offer', price: p.p, priceCurrency: 'EGP', availability: 'https://schema.org/' + (Number(p.q) > 0 ? 'InStock' : 'OutOfStock'), url: location.href, seller: { '@type': 'Organization', name: 'مشتل بونساي' } } });
     document.head.appendChild(ld);
   }).catch(notFound);
 })();

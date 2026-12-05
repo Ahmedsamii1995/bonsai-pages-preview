@@ -104,11 +104,18 @@
 <script src="assets/app.js"></script>
 
 <script>
-/* visit beacon */
+/* visits: session beacon */
 (function(){try{
-if(sessionStorage.getItem('bv1'))return;
-var b=JSON.stringify({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),p:location.pathname+location.search,r:document.referrer||''});
-fetch('https://n8n.3wda.cloud/webhook/bonsai-visit',{method:'POST',mode:'cors',keepalive:true,headers:{'content-type':'application/json'},body:b}).then(function(r){if(r.ok){try{sessionStorage.setItem('bv1','1')}catch(e){}}}).catch(function(){});
+var L=localStorage.getItem('bvid');
+if(!L){L='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('bvid',L);}
+var S=sessionStorage.getItem('bvs');
+if(!S){S='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);sessionStorage.setItem('bvs',S);}
+var seen=sessionStorage.getItem('bvp')||'';
+var p=location.pathname+location.search;
+if(seen.indexOf('|'+p+'|')>-1)return;
+sessionStorage.setItem('bvp',seen+'|'+p+'|');
+var body=JSON.stringify({p:p,r:document.referrer||'direct',v:L,s:S,first:seen===''?1:0});
+fetch('https://n8n.3wda.cloud/webhook/bonsai-visit',{method:'POST',headers:{'content-type':'application/json'},body:body,keepalive:true}).catch(function(){});
 }catch(e){}})();
 </script>
 </body>

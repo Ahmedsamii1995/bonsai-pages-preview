@@ -135,3 +135,7 @@ form#orderform input,form#orderform select,form#orderform textarea{
 .kindline.nat{background:#e6f0e9;color:#2f6b4f}
 .kindline.art{background:#efe6ee;color:#7a4a6b}
 .chip.k{background:#fff}
+
+.b-dr{inset-inline-start:auto;inset-inline-end:6px;background:#eef1f6;color:#3d4a63;border:1px solid #cfd8e6}
+.pdr{display:none}
+.pdr.on{display:inline-block;margin:0 0 10px;font-size:12px;font-weight:700;color:#2f6b4f;background:#e6f0e9;border:1px solid #c7ddce;border-radius:999px;padding:4px 10px}

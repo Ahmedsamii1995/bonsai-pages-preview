@@ -91,10 +91,12 @@
         var badge = b ? '<span class="badge ' + b[1] + '">' + b[0] + '</span>' : '';
         var dr = p.dr === 'in' ? '\u0646\u0628\u0627\u062a \u062f\u0627\u062e\u0644\u064a' : (p.dr === 'out' ? '\u0646\u0628\u0627\u062a \u062e\u0627\u0631\u062c\u064a' : '');
         var drb = dr ? '<span class="badge b-dr">' + dr + '</span>' : '';
+        var im = p.imp === 'imp' ? '\u0645\u0633\u062a\u0648\u0631\u062f' : (p.imp === 'local' ? '\u0628\u0644\u062f\u064a' : '');
+        var imb = im ? '<span class="badge b-imp">' + im + '</span>' : '';
         var href = p.pg ? base + 'p/' + p.id + '.html' : base + 'p/view.html?id=' + encodeURIComponent(p.id);
-        var s = norm([p.n, p.c, dr].concat(p.t || []).join(' '));
+        var s = norm([p.n, p.c, dr, im].concat(p.t || []).join(' '));
         return '<a class="card" href="' + href + '" data-cat="' + p.c + '" data-kind="' + (p.k || 'na') +
-          '" data-s="' + s + '"><div class="thumb">' + badge + drb + '<img src="' + base + p.i + '" alt="' + p.n + '" loading="lazy">' +
+          '" data-s="' + s + '"><div class="thumb">' + badge + drb + imb + '<img src="' + base + p.i + '" alt="' + p.n + '" loading="lazy">' +
           '</div><div class="cbody"><h3>' + p.n + '</h3><div class="price">' + money(p.p) + '</div></div></a>';
       }).join('');
       if (typeof window.__applyFilters === 'function') window.__applyFilters();

@@ -25,7 +25,7 @@
   /* ---------- home: search + chips ---------- */
   var q = document.getElementById('q'), grid = document.getElementById('grid');
   if (q && grid) {
-    var cards = Array.prototype.slice.call(grid.querySelectorAll('.card'));
+    function cardsNow() { return Array.prototype.slice.call(grid.querySelectorAll('.card')); }
     var rc = document.getElementById('resultcount'), empty = document.getElementById('empty');
     var activeCat = '\u0643\u0644 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A';
     var activeKind = '';
@@ -34,7 +34,7 @@
     function apply() {
       var terms = norm(q.value).split(' ').filter(Boolean);
       var shown = 0;
-      cards.forEach(function (c) {
+      cardsNow().forEach(function (c) {
         var s = norm(c.getAttribute('data-s'));
         var cat = c.getAttribute('data-cat');
         var okCat = activeCat === '\u0643\u0644 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A' || cat === activeCat;

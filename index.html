@@ -107,8 +107,9 @@
 /* visit beacon */
 (function(){try{
 if(sessionStorage.getItem('bv1'))return;
-var b=JSON.stringify({p:location.pathname+location.search,r:document.referrer||'direct'});
+var b=JSON.stringify({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),p:location.pathname+location.search,r:document.referrer||''});
 fetch('https://n8n.3wda.cloud/webhook/bonsai-visit',{method:'POST',mode:'cors',keepalive:true,headers:{'content-type':'application/json'},body:b}).then(function(r){if(r.ok){try{sessionStorage.setItem('bv1','1')}catch(e){}}}).catch(function(){});
 }catch(e){}})();
-</script></body>
+</script>
+</body>
 </html>

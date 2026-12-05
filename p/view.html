@@ -75,8 +75,10 @@
     document.getElementById('pname').textContent = p.n;
     document.getElementById('pprice').textContent = money(p.p);
     document.getElementById('crumb').innerHTML = '<a href="../index.html?cat=' + encodeURIComponent(p.c) + '">' + p.c + '</a>';
-    var dr = p.dr === 'in' ? 'نبات داخلي' : (p.dr === 'out' ? 'نبات خارجي' : '');
-    if (dr) { document.getElementById('pdr').textContent = dr; document.getElementById('pdr').className = 'pdr on'; }
+    var pills = [];
+    if (p.dr === 'in') pills.push('نبات داخلي'); else if (p.dr === 'out') pills.push('نبات خارجي');
+    if (p.imp === 'imp') pills.push('مستورد'); else if (p.imp === 'local') pills.push('بلدي');
+    if (pills.length) { var pel = document.getElementById('pdr'); pel.textContent = pills.join(' · '); pel.className = 'pdr on'; }
     if (p.d) document.getElementById('pdesc').textContent = p.d;
     var add = document.getElementById('padd');
     add.setAttribute('data-add', p.id);

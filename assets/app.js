@@ -28,6 +28,7 @@
     var cards = Array.prototype.slice.call(grid.querySelectorAll('.card'));
     var rc = document.getElementById('resultcount'), empty = document.getElementById('empty');
     var activeCat = '\u0643\u0644 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A';
+    var activeKind = '';
     var urlCat = new URLSearchParams(location.search).get('cat');
     if (urlCat) activeCat = urlCat;
     function apply() {
@@ -37,8 +38,9 @@
         var s = norm(c.getAttribute('data-s'));
         var cat = c.getAttribute('data-cat');
         var okCat = activeCat === '\u0643\u0644 \u0627\u0644\u0645\u0646\u062A\u062C\u0627\u062A' || cat === activeCat;
+        var okKind = !activeKind || c.getAttribute('data-kind') === activeKind;
         var okQ = terms.every(function (t) { return s.indexOf(t) !== -1; });
-        var ok = okCat && okQ;
+        var ok = okCat && okQ && okKind;
         c.style.display = ok ? '' : 'none';
         if (ok) shown++;
       });
@@ -51,7 +53,8 @@
       ch.addEventListener('click', function () {
         chips.forEach(function (x) { x.classList.remove('on'); });
         ch.classList.add('on');
-        activeCat = ch.getAttribute('data-cat');
+        if (ch.getAttribute('data-kind')) { activeKind = ch.getAttribute('data-kind'); }
+        else { activeKind = ''; activeCat = ch.getAttribute('data-cat'); }
         apply();
       });
     });

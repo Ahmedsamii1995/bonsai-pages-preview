@@ -59,6 +59,7 @@
       });
     });
     q.addEventListener('input', apply);
+    window.__applyFilters = apply;
     apply();
   }
 
@@ -73,6 +74,24 @@
       setTimeout(function () { b.textContent = old; b.style.background = ''; }, 1200);
     });
   });
+
+  /* ---------- live catalogue: render the grid from data/products.json ---------- */
+  var gridEl = document.getElementById('grid');
+  if (gridEl) {
+    fetch(base + 'data/products.json').then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.products || !d.products.length) return;
+      var BADGE = { natural: ['\u0637\u0628\u064a\u0639\u064a', 'b-nat'], artificial: ['\u0635\u0646\u0627\u0639\u064a', 'b-art'] };
+      gridEl.innerHTML = d.products.map(function (p) {
+        var b = BADGE[p.k];
+        var badge = b ? '<span class="badge ' + b[1] + '">' + b[0] + '</span>' : '';
+        var s = norm([p.n, p.c].concat(p.t || []).join(' '));
+        return '<a class="card" href="' + base + 'p/' + p.id + '.html" data-cat="' + p.c + '" data-kind="' + (p.k || 'na') +
+          '" data-s="' + s + '"><div class="thumb">' + badge + '<img src="' + base + p.i + '" alt="' + p.n + '" loading="lazy">' +
+          '</div><div class="cbody"><h3>' + p.n + '</h3><div class="price">' + money(p.p) + '</div></div></a>';
+      }).join('');
+      if (typeof window.__applyFilters === 'function') window.__applyFilters();
+    }).catch(function () {});
+  }
 
   /* ---------- cart page ---------- */
   var list = document.getElementById('cartlist');

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>المنتج | مشتل بونساي</title>
+<meta name="description" content="مشتل بونساي — ورد ونباتات، مدينة نصر. اطلب على واتساب، الدفع كاش عند الاستلام.">
+<meta property="og:title" content="مشتل بونساي">
+<meta property="og:type" content="product">
+<meta name="theme-color" content="#373644">
+<link rel="icon" href="../assets/icon.png">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html"><span class="wm">بونساي</span><small>مشتل وورد ونباتات · مدينة نصر</small></a>
+  <a class="cartbtn" href="../cart.html" aria-label="السلة">🛍 <span id="cartcount">0</span></a>
+</header>
+
+<main class="pdp" id="pdp" hidden>
+  <nav class="crumbs"><a href="../index.html">الرئيسية</a> / <span id="crumb">المنتج</span></nav>
+  <div class="bigimg"><img id="pimg" src="../assets/icon.png" alt=""></div>
+  <h1 id="pname"></h1>
+  <div class="price big" id="pprice"></div>
+  <div id="pdr" class="pdr"></div>
+  <p class="desc" id="pdesc"></p>
+  <div class="buy">
+    <button class="btn primary" id="padd">أضف للسلة</button>
+    <a class="btn ghost" id="pwa" href="https://wa.me/201110460148">اطلب على واتساب</a>
+  </div>
+  <ul class="facts">
+    <li>الدفع كاش عند الاستلام</li>
+    <li>توصيل داخل القاهرة والجيزة — الرسوم تتأكد على واتساب</li>
+    <li>لو محتاج تعديل في التغليف أو الإضافة، اكتبه في ملاحظات الطلب</li>
+  </ul>
+  <h2 class="rel">من نفس القسم</h2>
+  <section class="grid small" id="prel"></section>
+</main>
+
+<main class="pdp" id="pnot" hidden>
+  <nav class="crumbs"><a href="../index.html">الرئيسية</a> / المنتج</nav>
+  <h1>المنتج ده مش موجود</h1>
+  <p class="desc">يمكن يكون اتباع أو اتشال من المخزون. بص على كل اللي عندنا دلوقتي.</p>
+  <div class="buy"><a class="btn primary" href="../index.html">كل المنتجات</a></div>
+</main>
+
+<footer class="foot">
+  <div class="wm small">بونساي</div>
+  <p>الحديقة الدولية، ٧٤ عمارات عثمان، مدينة نصر، القاهرة</p>
+  <p><a href="tel:01110460148">01110460148</a> · <a href="https://wa.me/201110460148">واتساب</a> · <a href="https://maps.google.com/?q=%D9%85%D8%B4%D8%AA%D9%84+%D8%A8%D9%88%D9%86%D8%B3%D8%A7%D9%8A+%D9%85%D8%AF%D9%8A%D9%86%D8%A9+%D9%86%D8%B5%D8%B1">الخريطة</a></p>
+  <p class="muted">الدفع كاش عند الاستلام · التوصيل داخل القاهرة والجيزة</p>
+  <p class="muted"><a href="../articles.html">المقالات</a></p>
+</footer>
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  var id = '';
+  try { id = new URLSearchParams(location.search).get('id') || ''; } catch (e) {}
+  function money(n) { return Number(n).toLocaleString('en-US').replace(/,/g, '\u066C') + ' \u062C.\u0645'; }
+  function link(x) { return x.pg ? x.id + '.html' : 'view.html?id=' + encodeURIComponent(x.id); }
+  function notFound() {
+    var a = document.getElementById('pdp'), b = document.getElementById('pnot');
+    if (a) a.hidden = true;
+    if (b) b.hidden = false;
+  }
+  if (!id) { notFound(); return; }
+  fetch('../data/products.json').then(function (r) { return r.json(); }).then(function (d) {
+    var list = (d && d.products) || [];
+    var p = null;
+    for (var i = 0; i < list.length; i++) { if (list[i].id === id) { p = list[i]; break; } }
+    if (!p) { notFound(); return; }
+    document.title = p.n + ' — ' + money(p.p) + ' | مشتل بونساي';
+    var img = document.getElementById('pimg');
+    img.src = '../' + p.i; img.alt = p.n;
+    document.getElementById('pname').textContent = p.n;
+    document.getElementById('pprice').textContent = money(p.p);
+    document.getElementById('crumb').innerHTML = '<a href="../index.html?cat=' + encodeURIComponent(p.c) + '">' + p.c + '</a>';
+    var dr = p.dr === 'in' ? 'نبات داخلي' : (p.dr === 'out' ? 'نبات خارجي' : '');
+    if (dr) { document.getElementById('pdr').textContent = dr; document.getElementById('pdr').className = 'pdr on'; }
+    if (p.d) document.getElementById('pdesc').textContent = p.d;
+    var add = document.getElementById('padd');
+    add.setAttribute('data-add', p.id);
+    document.getElementById('pwa').href = 'https://wa.me/201110460148?text=' + encodeURIComponent('عايز أطلب: ' + p.n + ' — ' + money(p.p));
+    document.getElementById('pdp').hidden = false;
+    if (typeof window.__bindAdd === 'function') window.__bindAdd();
+    var rel = list.filter(function (x) { return x.c === p.c && x.id !== p.id; }).slice(0, 4);
+    document.getElementById('prel').innerHTML = rel.map(function (x) {
+      return '<a class="card" href="' + link(x) + '" data-cat="' + x.c + '"><div class="thumb"><img src="../' + x.i + '" alt="' + x.n + '" loading="lazy"></div><div class="cbody"><h3>' + x.n + '</h3><div class="price">' + money(x.p) + '</div></div></a>';
+    }).join('');
+    var ld = document.createElement('script');
+    ld.type = 'application/ld+json';
+    ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: p.n, image: location.origin + '/' + p.i, description: p.d || p.n, offers: { '@type': 'Offer', price: p.p, priceCurrency: 'EGP', availability: 'https://schema.org/InStock' } });
+    document.head.appendChild(ld);
+  }).catch(notFound);
+})();
+</script>
+</body>
+</html>

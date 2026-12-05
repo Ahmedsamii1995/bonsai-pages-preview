@@ -98,5 +98,13 @@
   }).catch(notFound);
 })();
 </script>
-</body>
+
+<script>
+/* visit beacon */
+(function(){try{
+if(sessionStorage.getItem('bv1'))return;
+var b=JSON.stringify({p:location.pathname+location.search,r:document.referrer||'direct'});
+fetch('https://n8n.3wda.cloud/webhook/bonsai-visit',{method:'POST',mode:'cors',keepalive:true,headers:{'content-type':'application/json'},body:b}).then(function(r){if(r.ok){try{sessionStorage.setItem('bv1','1')}catch(e){}}}).catch(function(){});
+}catch(e){}})();
+</script></body>
 </html>

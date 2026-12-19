@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>المنتج | مشتل بونساي</title>
+<meta name="description" content="مشتل بونساي — ورد ونباتات، مدينة نصر. اطلب على واتساب، الدفع كاش عند الاستلام.">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#373644">
+<link rel="icon" href="../assets/icon.png">
+<link rel="stylesheet" href="../assets/style.css">
+<script>window.goatcounter={path:function(p){try{var id=new URLSearchParams(location.search).get("id")||location.pathname;return "/p/"+id;}catch(e){return p;}}};</script>
+<script data-goatcounter="https://bonsaiegy.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html"><span class="wm">بونساي</span><small>مشتل وورد ونباتات · مدينة نصر</small></a>
+  <a class="cartbtn" href="../cart.html" aria-label="السلة">🛍 <span id="cartcount">0</span></a>
+</header>
+
+<main class="pdp" id="pdp" hidden>
+  <nav class="crumbs"><a href="../index.html">الرئيسية</a> / <span id="crumb">المنتج</span></nav>
+  <div class="bigimg"><img id="pimg" src="../assets/icon.png" alt=""></div>
+  <h1 id="pname"></h1>
+  <div class="price big" id="pprice"></div>
+  <div id="pdr" class="pdr"></div>
+  <p class="desc" id="pdesc"></p>
+  <div class="buy">
+    <button class="btn primary" id="padd">أضف للسلة</button>
+    <a class="btn ghost" id="pwa" href="https://wa.me/201110460148">اطلب على واتساب</a>
+  </div>
+  <ul class="facts">
+    <li>الدفع كاش عند الاستلام</li>
+    <li>توصيل داخل القاهرة والجيزة — الرسوم تتأكد على واتساب</li>
+    <li>لو محتاج تعديل في التغليف أو الإضافة، اكتبه في ملاحظات الطلب</li>
+  </ul>
+  <h2 class="rel">من نفس القسم</h2>
+  <section class="grid small" id="prel"></section>
+</main>
+
+<main class="pdp" id="pnot" hidden>
+  <nav class="crumbs"><a href="../index.html">الرئيسية</a> / المنتج</nav>
+  <h1>المنتج ده مش موجود</h1>
+  <p class="desc">يمكن يكون اتباع أو اتشال من المخزون. بص على كل اللي عندنا دلوقتي.</p>
+  <div class="buy"><a class="btn primary" href="../index.html">كل المنتجات</a></div>
+</main>
+
+<footer class="foot">
+  <div class="wm small">بونساي</div>
+  <p>الحديقة الدولية، ٧٤ عمارات عثمان، مدينة نصر، القاهرة</p>
+  <p><a href="tel:01110460148">01110460148</a> · <a href="https://wa.me/201110460148">واتساب</a> · <a href="https://maps.google.com/?q=%D9%85%D8%B4%D8%AA%D9%84%20%D8%A8%D9%88%D9%86%D8%B3%D8%A7%D9%8A%20%D9%85%D8%AF%D9%8A%D9%86%D8%A9%20%D9%86%D8%B5%D8%B1">الخريطة</a></p>
+  <p class="muted">الدفع كاش عند الاستلام · التوصيل داخل القاهرة والجيزة</p>
+  <p class="muted"><a href="../articles.html">المقالات</a></p>
+</footer>
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  var id = '';
+  try { id = new URLSearchParams(location.search).get('id') || ''; } catch (e) {}
+  function money(n) { return Number(n).toLocaleString('en-US').replace(/,/g, '\u066C') + ' \u062C.\u0645'; }
+  function notFound() {
+    var a = document.getElementById('pdp'), b = document.getElementById('pnot');
+    if (a) a.hidden = true;
+    if (b) b.hidden = false;
+  }
+  if (!id) { notFound(); return; }
+  var page = '../p/' + encodeURIComponent(id) + '.html';
+  // Canonical product page first: every product has one after a build.
+  fetch(page, { method: 'HEAD' }).then(function (r) {
+    if (r && r.ok) { location.replace(page); return; }
+    renderLegacy();
+  }).catch(renderLegacy);
+
+  function renderLegacy() {
+    fetch('../data/products.json').then(function (r) { return r.json(); }).then(function (d) {
+      var list = (d && d.products) || [];
+      var p = null;
+      for (var i = 0; i < list.length; i++) { if (list[i].id === id) { p = list[i]; break; } }
+      if (!p) { notFound(); return; }
+      document.title = p.n + ' — ' + money(p.p) + ' | مشتل بونساي';
+      (function () {
+        function setMeta(prop, val) {
+          var el = document.querySelector('meta[property="' + prop + '"]');
+          if (!el) { el = document.createElement('meta'); el.setAttribute('property', prop); document.head.appendChild(el); }
+          el.setAttribute('content', val);
+        }
+        var pdesc = (p.d && p.d.length > 20) ? p.d : (p.n + ' من مشتل بونساي، ' + p.c + ' — مدينة نصر، القاهرة. اطلب على واتساب والدفع عند الاستلام.');
+        var dm = document.querySelector('meta[name="description"]');
+        if (!dm) { dm = document.createElement('meta'); dm.setAttribute('name', 'description'); document.head.appendChild(dm); }
+        dm.setAttribute('content', pdesc);
+        setMeta('og:title', p.n + ' — ' + money(p.p) + ' | مشتل بونساي');
+        setMeta('og:description', pdesc);
+        setMeta('og:image', location.origin + '/' + p.i);
+        setMeta('og:url', location.origin + '/' + page);
+        var can = document.querySelector('link[rel="canonical"]');
+        if (!can) { can = document.createElement('link'); can.setAttribute('rel', 'canonical'); document.head.appendChild(can); }
+        can.setAttribute('href', location.origin + '/' + page);
+      })();
+      var img = document.getElementById('pimg');
+      img.src = '../' + p.i; img.alt = p.n;
+      document.getElementById('pname').textContent = p.n;
+      document.getElementById('pprice').textContent = money(p.p);
+      document.getElementById('crumb').innerHTML = '<a href="../index.html?cat=' + encodeURIComponent(p.c) + '">' + p.c + '</a>';
+      var pills = [];
+      if (p.dr === 'in') pills.push('نبات داخلي'); else if (p.dr === 'out') pills.push('نبات خارجي');
+      if (p.imp === 'imp') pills.push('مستورد'); else if (p.imp === 'local') pills.push('بلدي');
+      if (pills.length) { var pel = document.getElementById('pdr'); pel.textContent = pills.join(' · '); pel.className = 'pdr on'; }
+      if (p.d) document.getElementById('pdesc').textContent = p.d;
+      document.getElementById('padd').setAttribute('data-add', p.id);
+      document.getElementById('pwa').href = 'https://wa.me/201110460148?text=' + encodeURIComponent('عايز أطلب: ' + p.n + ' — ' + money(p.p));
+      document.getElementById('pdp').hidden = false;
+      if (typeof window.__bindAdd === 'function') window.__bindAdd();
+      var rel = list.filter(function (x) { return x.c === p.c && x.id !== p.id; }).slice(0, 4);
+      document.getElementById('prel').innerHTML = rel.map(function (x) {
+        return '<a class="card" href="../p/' + encodeURIComponent(x.id) + '.html"><div class="thumb"><img src="../' + x.i + '" alt="' + x.n + '" loading="lazy"></div><div class="cbody"><h3>' + x.n + '</h3><div class="price">' + money(x.p) + '</div></div></a>';
+      }).join('');
+    }).catch(notFound);
+  }
+})();
+</script>
+
+<script>
+/* visits: session beacon */
+(function(){try{
+var L=localStorage.getItem('bvid');
+if(!L){L='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('bvid',L);}
+var S=sessionStorage.getItem('bvs');
+if(!S){S='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);sessionStorage.setItem('bvs',S);}
+var seen=sessionStorage.getItem('bvp')||'';
+var p=location.pathname+location.search;
+if(seen.indexOf('|'+p+'|')>-1)return;
+sessionStorage.setItem('bvp',seen+'|'+p+'|');
+var body=JSON.stringify({p:p,r:document.referrer||'direct',v:L,s:S,first:seen===''?1:0});
+fetch('https://n8n.3wda.cloud/webhook/bonsai-visit',{method:'POST',headers:{'content-type':'application/json'},body:body,keepalive:true}).catch(function(){});
+}catch(e){}})();
+</script></body>
+</html>

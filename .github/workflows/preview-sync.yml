@@ -1,0 +1,125 @@
+name: preview-sync
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build preview from the live shop
+        run: |
+          set -e
+          echo "cloning live shop"
+          git clone --depth 1 https://github.com/bonsaiegy/bonsaiegy.github.io.git /tmp/live
+          echo "replacing preview content with the live shop"
+          find . -mindepth 1 -maxdepth 1 ! -name '.git' ! -name '.github' -exec rm -rf {} +
+          rsync -a --exclude='.git' --exclude='.github' --exclude='vercel.json' /tmp/live/ ./
+          echo "applying preview content"
+          python3 - <<'PYEOF'
+          # -*- coding: utf-8 -*-
+          import json, os, re
+          from urllib.parse import quote
+
+          BASE = 'https://bonsaiegy.vercel.app'
+          FAQ = '<!doctype html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<title>أسئلة شائعة عن الشراء والتوصيل | مشتل بونساي</title>\n<meta name="description" content="أسئلة عملاء مشتل بونساي عن التوصيل والدفع والري والعناية بالنباتات، وإجابات مباشرة من المشتل في مدينة نصر.">\n<meta property="og:title" content="أسئلة شائعة عن الشراء والتوصيل | مشتل بونساي">\n<meta property="og:description" content="أسئلة عملاء مشتل بونساي عن التوصيل والدفع والري والعناية بالنباتات، وإجابات مباشرة من المشتل في مدينة نصر.">\n<meta property="og:image" content="https://bonsaiegy.vercel.app/assets/icon.png">\n<meta property="og:url" content="https://bonsaiegy.vercel.app/faq.html">\n<meta property="og:type" content="website">\n<meta property="og:site_name" content="مشتل بونساي">\n<meta property="og:locale" content="ar_EG">\n<meta name="twitter:card" content="summary">\n<link rel="canonical" href="https://bonsaiegy.vercel.app/faq.html">\n<meta name="theme-color" content="#373644">\n<link rel="icon" href="assets/icon.png">\n<link rel="stylesheet" href="assets/style.css">\n<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ar-EG","url":"https://bonsaiegy.vercel.app/faq.html","mainEntity":[{"@type":"Question","name":"التوصيل بياخد قد إيه؟","acceptedAnswer":{"@type":"Answer","text":"التوصيل داخل القاهرة والجيزة، وميعاده بيتظبط على واتساب حسب المنطقة.\\nمواعيد الطلبات كل يوم من ٩ الصبح لـ ٩ بالليل."}},{"@type":"Question","name":"رسوم التوصيل كام؟","acceptedAnswer":{"@type":"Answer","text":"رسوم التوصيل بتتأكد على واتساب حسب المنطقة قبل ما نجهز الأوردر.\\nمفيش رسوم ثابتة على الموقع لأنها بتختلف من منطقة للتانية."}},{"@type":"Question","name":"الدفع إزاي؟","acceptedAnswer":{"@type":"Answer","text":"الدفع كاش عند الاستلام.\\nمفيش دفع أونلاين، بتدفع لما الأوردر يوصلك."}},{"@type":"Question","name":"بتوصلوا بره القاهرة؟","acceptedAnswer":{"@type":"Answer","text":"التوصيل الأساسي داخل القاهرة والجيزة.\\nلو انت بره القاهرة، ابعتلنا على واتساب ونسأل ونقولك ينفع ولا لأ."}},{"@type":"Question","name":"أطلب إزاي؟","acceptedAnswer":{"@type":"Answer","text":"ضيف النبات للسلة وكمّل الأوردر بالاسم والرقم والمنطقة.\\nأو ابعتلنا على واتساب 01110460148 ونجهزلك الأوردر بنفسنا."}},{"@type":"Question","name":"المشتل فين وبيفتح إمتى؟","acceptedAnswer":{"@type":"Answer","text":"المشتل في الحديقة الدولية، ٧٤ عمارات عثمان، مدينة نصر، القاهرة.\\nمفتوح كل يوم من ٩ الصبح لـ ٩ بالليل."}},{"@type":"Question","name":"أقدر أشوف النباتات قبل ما أشتري؟","acceptedAnswer":{"@type":"Answer","text":"أيوة، تقدر تيجي المشتل وتشوف النباتات بنفسك وتختار اللي يعجبك.\\nالعنوان والخريطة موجودين في آخر كل صفحة."}},{"@type":"Question","name":"النبات بيوصل مع الأصيص والتربة؟","acceptedAnswer":{"@type":"Answer","text":"أيوة، النبات بيوصلك في أصيصه ومعاه التربة.\\nلو عايز حوض زراعة للبلكونة، فيه قسم كامل في المتجر."}},{"@type":"Question","name":"الري كل قد إيه؟","acceptedAnswer":{"@type":"Answer","text":"اسقي لما أول طبقة من التربة تنشف، مش كل يوم.\\nفي الشتا الري بيقل، وفي الصيف بيزيد."}},{"@type":"Question","name":"إيه أسهل نبات للمبتدئين؟","acceptedAnswer":{"@type":"Answer","text":"الزاميا (ZZ) والبوتس وأجليونيما ماريا أسهل نباتات للبداية.\\nبتستحمل النور القليل والري القليل، ومحتاجة متابعة خفيفة."}},{"@type":"Question","name":"النباتات الداخلية محتاجة شمس؟","acceptedAnswer":{"@type":"Answer","text":"معظم النباتات الداخلية بتحب النور غير المباشر، مش الشمس المباشرة.\\nالنعناع والروزماري من النباتات العطرية اللي بتحب الشمس."}},{"@type":"Question","name":"لو فيه مشكلة في النبات وقت الاستلام؟","acceptedAnswer":{"@type":"Answer","text":"كلمنا على واتساب في نفس يوم الاستلام وصوّرلنا النبات.\\nبنساعدك تحل المشكلة أو نظبطها معاك."}}]}</script>\n</head>\n<body>\n<header class="top">\n  <a class="brand" href="index.html"><span class="wm">بونساي</span><small>مشتل نباتات · مدينة نصر</small></a>\n  <a class="cartbtn" href="cart.html" aria-label="السلة">🛍 <span id="cartcount">0</span></a>\n</header>\n<main class="prose">\n  <h1>أسئلة شائعة</h1>\n  <p class="muted">الأسئلة اللي بتتكرر من عملاء المشتل، وإجاباتها من عندنا مباشرة.</p>\n\n  <h2>التوصيل بياخد قد إيه؟</h2>\n  <p>التوصيل داخل القاهرة والجيزة، وميعاده بيتظبط على واتساب حسب المنطقة.</p>\n  <p>مواعيد الطلبات كل يوم من ٩ الصبح لـ ٩ بالليل.</p>\n\n  <h2>رسوم التوصيل كام؟</h2>\n  <p>رسوم التوصيل بتتأكد على واتساب حسب المنطقة قبل ما نجهز الأوردر.</p>\n  <p>مفيش رسوم ثابتة على الموقع لأنها بتختلف من منطقة للتانية.</p>\n\n  <h2>الدفع إزاي؟</h2>\n  <p>الدفع كاش عند الاستلام.</p>\n  <p>مفيش دفع أونلاين، بتدفع لما الأوردر يوصلك.</p>\n\n  <h2>بتوصلوا بره القاهرة؟</h2>\n  <p>التوصيل الأساسي داخل القاهرة والجيزة.</p>\n  <p>لو انت بره القاهرة، ابعتلنا على واتساب ونسأل ونقولك ينفع ولا لأ.</p>\n\n  <h2>أطلب إزاي؟</h2>\n  <p>ضيف النبات للسلة وكمّل الأوردر بالاسم والرقم والمنطقة.</p>\n  <p>أو ابعتلنا على واتساب <a href="https://wa.me/201110460148">01110460148</a> ونجهزلك الأوردر بنفسنا.</p>\n\n  <h2>المشتل فين وبيفتح إمتى؟</h2>\n  <p>المشتل في الحديقة الدولية، ٧٤ عمارات عثمان، مدينة نصر، القاهرة.</p>\n  <p>مفتوح كل يوم من ٩ الصبح لـ ٩ بالليل.</p>\n\n  <h2>أقدر أشوف النباتات قبل ما أشتري؟</h2>\n  <p>أيوة، تقدر تيجي المشتل وتشوف النباتات بنفسك وتختار اللي يعجبك.</p>\n  <p>العنوان والخريطة موجودين في آخر كل صفحة.</p>\n\n  <h2>النبات بيوصل مع الأصيص والتربة؟</h2>\n  <p>أيوة، النبات بيوصلك في أصيصه ومعاه التربة.</p>\n  <p>لو عايز حوض زراعة للبلكونة، فيه قسم كامل في المتجر.</p>\n\n  <h2>الري كل قد إيه؟</h2>\n  <p>اسقي لما أول طبقة من التربة تنشف، مش كل يوم.</p>\n  <p>في الشتا الري بيقل، وفي الصيف بيزيد.</p>\n\n  <h2>إيه أسهل نبات للمبتدئين؟</h2>\n  <p>الزاميا (ZZ) والبوتس وأجليونيما ماريا أسهل نباتات للبداية.</p>\n  <p>بتستحمل النور القليل والري القليل، ومحتاجة متابعة خفيفة.</p>\n\n  <h2>النباتات الداخلية محتاجة شمس؟</h2>\n  <p>معظم النباتات الداخلية بتحب النور غير المباشر، مش الشمس المباشرة.</p>\n  <p>النعناع والروزماري من النباتات العطرية اللي بتحب الشمس.</p>\n\n  <h2>لو فيه مشكلة في النبات وقت الاستلام؟</h2>\n  <p>كلمنا على واتساب في نفس يوم الاستلام وصوّرلنا النبات.</p>\n  <p>بنساعدك تحل المشكلة أو نظبطها معاك.</p>\n\n  <p class="muted">لسه عندك سؤال؟ <a href="https://wa.me/201110460148">كلمنا على واتساب</a> أو شوف <a href="about.html">عن المشتل</a> و<a href="index.html">كل النباتات</a>.</p>\n</main>\n<footer class="foot">\n  <div class="wm small">بونساي</div>\n  <p>الحديقة الدولية، ٧٤ عمارات عثمان، مدينة نصر، القاهرة</p>\n  <p><a href="tel:01110460148">01110460148</a> · <a href="https://wa.me/201110460148">واتساب</a> · <a href="https://maps.google.com/?q=%D9%85%D8%B4%D8%AA%D9%84+%D8%A8%D9%88%D9%86%D8%B3%D8%A7%D9%8A+%D9%85%D8%AF%D9%8A%D9%86%D8%A9+%D9%86%D8%B5%D8%B1">الخريطة</a></p>\n  <p class="muted">الدفع كاش عند الاستلام · التوصيل داخل القاهرة والجيزة</p>\n  <p class="muted"><a href="articles.html">المقالات</a> · <a href="faq.html">أسئلة شائعة</a> · <a href="about.html">عن المشتل</a></p>\n</footer>\n<script src="assets/app.js"></script>\n</body>\n</html>\n'
+          ABOUT = '<!doctype html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<title>عن مشتل بونساي — مشتل نباتات في مدينة نصر | مشتل بونساي</title>\n<meta name="description" content="مشتل بونساي في الحديقة الدولية، ٧٤ عمارات عثمان، مدينة نصر، القاهرة. نباتات داخلية وخارجية وعطرية ومعلقة وأحواض زراعة، توصيل داخل القاهرة والجيزة والدفع كاش عند الاستلام.">\n<meta property="og:title" content="عن مشتل بونساي — مشتل نباتات في مدينة نصر">\n<meta property="og:description" content="مشتل بونساي في الحديقة الدولية، ٧٤ عمارات عثمان، مدينة نصر، القاهرة. نباتات داخلية وخارجية وعطرية ومعلقة وأحواض زراعة، توصيل داخل القاهرة والجيزة.">\n<meta property="og:image" content="https://bonsaiegy.vercel.app/assets/icon.png">\n<meta property="og:url" content="https://bonsaiegy.vercel.app/about.html">\n<meta property="og:type" content="website">\n<meta property="og:site_name" content="مشتل بونساي">\n<meta property="og:locale" content="ar_EG">\n<meta name="twitter:card" content="summary">\n<link rel="canonical" href="https://bonsaiegy.vercel.app/about.html">\n<meta name="theme-color" content="#373644">\n<link rel="icon" href="assets/icon.png">\n<link rel="stylesheet" href="assets/style.css">\n<script type="application/ld+json">{"@context":"https://schema.org","@type":"GardenStore","@id":"https://bonsaiegy.vercel.app/#store","name":"مشتل بونساي","alternateName":"Bonsai Nursery","url":"https://bonsaiegy.vercel.app/","image":"https://bonsaiegy.vercel.app/assets/icon.png","description":"مشتل نباتات في مدينة نصر، القاهرة، بيبيع نباتات داخلية وخارجية وعطرية ومعلقة وأحواض زراعة، مع توصيل داخل القاهرة والجيزة.","telephone":"+201110460148","priceRange":"25-1000 ج.م","currenciesAccepted":"EGP","paymentAccepted":"Cash on delivery","address":{"@type":"PostalAddress","streetAddress":"٧٤ عمارات عثمان، الحديقة الدولية","addressLocality":"مدينة نصر","addressRegion":"القاهرة","addressCountry":"EG"},"areaServed":[{"@type":"City","name":"القاهرة"},{"@type":"City","name":"الجيزة"}],"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Saturday","Sunday","Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"09:00","closes":"21:00"}],"hasOfferCatalog":{"@type":"OfferCatalog","name":"أقسام المشتل","itemListElement":[{"@type":"OfferCatalog","name":"نباتات داخلية"},{"@type":"OfferCatalog","name":"نباتات خارجية"},{"@type":"OfferCatalog","name":"نباتات عطرية"},{"@type":"OfferCatalog","name":"نباتات معلقة"},{"@type":"OfferCatalog","name":"أحواض بلكونة"}]}}</script>\n</head>\n<body>\n<header class="top">\n  <a class="brand" href="index.html"><span class="wm">بونساي</span><small>مشتل نباتات · مدينة نصر</small></a>\n  <a class="cartbtn" href="cart.html" aria-label="السلة">🛍 <span id="cartcount">0</span></a>\n</header>\n<main class="prose">\n  <h1>عن مشتل بونساي</h1>\n  <p>مشتل بونساي مشتل نباتات في مدينة نصر بالقاهرة، بيبيع نباتات داخلية وخارجية وعطرية ومعلقة، وأحواض زراعة للبلكونة. النباتات معروضة على الموقع بالسعر، والأوردر بيوصلك لحد باب البيت والدفع كاش عند الاستلام.</p>\n\n  <h2>المشتل فين؟</h2>\n  <p>الحديقة الدولية، ٧٤ عمارات عثمان، مدينة نصر، القاهرة.</p>\n  <p>مفتوح كل يوم من ٩ الصبح لـ ٩ بالليل، وتقدر تيجي تشوف النباتات بنفسك وتختار.</p>\n  <p><a href="https://maps.google.com/?q=%D9%85%D8%B4%D8%AA%D9%84+%D8%A8%D9%88%D9%86%D8%B3%D8%A7%D9%8A+%D9%85%D8%AF%D9%8A%D9%86%D8%A9+%D9%86%D8%B5%D8%B1">افتح الموقع على الخريطة</a></p>\n\n  <h2>بنبيع إيه؟</h2>\n  <ul>\n    <li><a href="index.html?cat=%D9%86%D8%A8%D8%A7%D8%AA%D8%A7%D8%AA%20%D8%AF%D8%A7%D8%AE%D9%84%D9%8A%D8%A9">نباتات داخلية</a>: زاميا، بوتس، أجليونيما، كالاتيا، انتوريوم، ديفمباخيا، فيكاس.</li>\n    <li><a href="index.html?cat=%D9%86%D8%A8%D8%A7%D8%AA%D8%A7%D8%AA%20%D8%AE%D8%A7%D8%B1%D8%AC%D9%8A%D8%A9">نباتات خارجية</a>: نعناع بلدي وغيره من النباتات اللي بتتحمل الشمس.</li>\n    <li><a href="index.html?cat=%D9%86%D8%A8%D8%A7%D8%AA%D8%A7%D8%AA%20%D8%B9%D8%B7%D8%B1%D9%8A%D8%A9">نباتات عطرية</a>: نعناع كبير وروزماري للشاي والمطبخ.</li>\n    <li><a href="index.html?cat=%D9%86%D8%A8%D8%A7%D8%AA%D8%A7%D8%AA%20%D9%85%D8%B9%D9%84%D9%82%D8%A9">نباتات معلقة</a>: بوتس هانج وبوتس عريض للرفوف والشبابيك.</li>\n    <li><a href="index.html?cat=%D8%A3%D8%AD%D9%88%D8%A7%D8%B6%20%D8%A8%D9%84%D9%83%D9%88%D9%86%D8%A9">أحواض بلكونة</a>: حوض زراعة ٤٠ × ٢٠ سم وحوض ياسمين.</li>\n  </ul>\n\n  <h2>التوصيل والدفع</h2>\n  <p>التوصيل داخل القاهرة والجيزة، ورسوم التوصيل بتتأكد على واتساب حسب المنطقة.</p>\n  <p>الدفع كاش عند الاستلام، مفيش دفع أونلاين.</p>\n\n  <h2>إزاي تطلب؟</h2>\n  <p>اختار النبات من <a href="index.html">المتجر</a> وضيفه للسلة، وكمّل الأوردر بالاسم والرقم والمنطقة.</p>\n  <p>أو ابعتلنا على <a href="https://wa.me/201110460148">واتساب 01110460148</a> ونجهزلك الأوردر.</p>\n\n  <h2>أسئلة أكتر</h2>\n  <p>لقيت أسئلة العملاء المتكررة وإجاباتها في <a href="faq.html">صفحة الأسئلة الشائعة</a>.</p>\n  <p>وعندنا مقالات عن العناية بالنباتات في <a href="articles.html">قسم المقالات</a>.</p>\n</main>\n<footer class="foot">\n  <div class="wm small">بونساي</div>\n  <p>الحديقة الدولية، ٧٤ عمارات عثمان، مدينة نصر، القاهرة</p>\n  <p><a href="tel:01110460148">01110460148</a> · <a href="https://wa.me/201110460148">واتساب</a> · <a href="https://maps.google.com/?q=%D9%85%D8%B4%D8%AA%D9%84+%D8%A8%D9%88%D9%86%D8%B3%D8%A7%D9%8A+%D9%85%D8%AF%D9%8A%D9%86%D8%A9+%D9%86%D8%B5%D8%B1">الخريطة</a></p>\n  <p class="muted">الدفع كاش عند الاستلام · التوصيل داخل القاهرة والجيزة</p>\n  <p class="muted"><a href="articles.html">المقالات</a> · <a href="faq.html">أسئلة شائعة</a> · <a href="about.html">عن المشتل</a></p>\n</footer>\n<script src="assets/app.js"></script>\n</body>\n</html>\n'
+          DESC = {'aglaonema-maria': 'أجليونيما ماريا بأوراق فضية رمادية بتفتح أي ركن غامق.\nمن أسهل النباتات اللي بتعيش في نور قليل وبتستحمل الإهمال.\nاسقيها لما التربة تنشف، ومش محتاجة شمس مباشرة.', 'bambw-70-100-sm': 'بامبو لاكي داخلي بطول من ٧٠ لـ ١٠٠ سم، واقف في أصيصه.\nبيتحط في نور غير مباشر أو إضاءة صناعية، وريّه بسيط.\nلو حاططه في ماء، غيّر الماء كل أسبوع.', 'aglaonema-freedman': 'أجليونيما فريمان بأوراق فضي وعليها بقع خضرا غامقة.\nبتعيش في نور ضعيف وبتستحمل الرطوبة والجفاف.\nمناسبة للمكاتب والشقق، ومحتاجة ري خفيف.', 'epipremnum-aureum': 'بوتس هانج بيتدلى من الرف أو الأصيص المعلق، أو يتسلق لو سندته.\nبينمو بسرعة وبيتحمل الإهمال، وعايش كويس في نور غير مباشر.\nاسقي لما التربة تنشف، ومش محتاج شمس مباشرة.', 'bonsai-mwsqn2xg-f45043': 'زاميا خضراء ZZ بأوراق لامعة غامقة، من أصلب النباتات الداخلية.\nبتعيش في نور غير مباشر أو إضاءة ضعيفة، وبتخزن الماء في جذورها.\nاسقيها لما التربة تنشف خالص، مش كل أسبوع.', 'bonsai-mwsqn546-7ca651': 'جلد النمر (سانسيفيريا) بأوراق واقفة مخططة، وبيتحمل الجفاف جداً.\nحطه في نور غير مباشر، وسيب التربة تنشف قبل كل رية.\nمن أقل النباتات طلباً للعناية.', 'بونساي-فيكاس': 'بونساي فيكاس بشكل شجرة صغيرة في أصيص.\nبيحب نور قوي غير مباشر وري منتظم لما التربة تبدأ تنشف.\nبيناسب المكتب أو ركن الاستقبال، ومحتاج متابعة أكتر من باقي النباتات.', 'نعناع-بلدي': 'نعناع بلدي بأوراق طازجة للشاي والمشروبات.\nبيحب الشمس والري المنتظم، وبيكبر بسرعة.\nتقدر تقطف منه باستمرار ويرجع تاني.', 'ديفمباخيا': 'ديفمباخيا بأوراق كبيرة مرقطة بالأبيض والأخضر.\nبتفضل النور غير المباشر والرطوبة، وبتتحمل الإهمال.\nاسقيها لما أول طبقة من التربة تنشف.', 'aglaonema-pink': 'أجلونيما بينك بأوراق وردية وخضراء بتدي لون في أي ركن.\nمن أسهل النباتات في النور القليل، ومش محتاجة شمس مباشرة.\nاسقيها لما التربة تنشف.', 'mint-large': 'نعناع كبير بأوراق عريضة طازجة للشاي والمشروبات.\nبيحب الشمس والري المنتظم، وبينمو بسرعة.\nاقطف من الأطراف علشان يفضل مليان.', 'pothos-wide-stick': 'بوتس عريض بأوراق كبيرة في أصيص أوف وايت بالطبق.\nبيتدلى من الرف أو الأصيص المعلق، وبيتحمل الإهمال.\nمناسب للبيت والمكتب، وريّه لما التربة تنشف.', 'croton': 'كروتون بأوراق ملونة بالأحمر والأصفر والأخضر.\nبيحب النور القوي والري المنتظم علشان الألوان تفضل زاهية.\nلو النور قليل، الألوان بتهدى شوية.', 'calathea-dottie': 'كالاتيا دوتي بأوراق غامقة وعليها بقع وردية.\nبتحب النور غير المباشر والرطوبة، ومش بتحب الشمس المباشرة.\nاسقيها لما سطح التربة ينشف، ورش عليها مية من وقت للتاني.', 'aglaonema-mix': 'أجلونيما ميكس ألوان، أكتر من لون في نفس الأصيص.\nبتعيش في نور قليل وبتتحمل الإهمال.\nاسقيها لما التربة تنشف، ومش محتاجة شمس.', 'rosemary': 'روزماري برائحة قوية للطبخ والشاي.\nبيحب الشمس المباشرة والري المنتظم مع تصريف كويس.\nاقطف من الأطراف علشان يكثف.', 'planter-jasmine': 'حوض زراعة بلاستيك مقاس ٤٠ × ٢٠ سم، مناسب للبلكونة والشباك.\nبياخد نبات واحد كبير أو أكتر من نبات صغير.\nبيتجمع مع أي نبات من المتجر في نفس الأوردر.', 'planter-40x20': 'حوض زراعة بلاستيك مقاس ٤٠ × ٢٠ سم.\nينفع للبلكونة والشباك، وللزرع المباشر أو مع أصيص.\nبيتجمع مع أي نبات من المتجر في نفس الأوردر.', 'anthurium': 'انتوريوم بأوراق خضرا كبيرة وزهرة حمرا لامعة.\nبيحب النور غير المباشر والرطوبة، ومش بتحب الشمس المباشرة.\nاسقيها لما سطح التربة تنشف.'}
+
+          p = json.load(open('data/products.json', encoding='utf-8'))
+          n = 0
+          for prod in p['products']:
+              new = DESC.get(prod['id'])
+              if new:
+                  prod['d'] = new
+                  n += 1
+          with open('data/products.json','w',encoding='utf-8') as f:
+              json.dump(p, f, ensure_ascii=False, indent=1)
+              f.write(chr(10))
+          print('descriptions updated:', n)
+
+          open('faq.html','w',encoding='utf-8').write(FAQ)
+          open('about.html','w',encoding='utf-8').write(ABOUT)
+          print('faq.html + about.html written')
+
+          L = []
+          L.append('# مشتل بونساي')
+          L.append('')
+          L.append('> مشتل نباتات في الحديقة الدولية، ٧٤ عمارات عثمان، مدينة نصر، القاهرة. بيبيع نباتات داخلية وخارجية وعطرية ومعلقة وأحواض زراعة، والتوصيل داخل القاهرة والجيزة، والدفع كاش عند الاستلام.')
+          L.append('')
+          L.append('## الصفحات')
+          L.append('- [المتجر](%s/): كل النباتات بالسعر، بحث بالعربي، وسلة أوردر.' % BASE)
+          L.append('- [أسئلة شائعة](%s/faq.html): التوصيل، الرسوم، الدفع، الري، وأسهل نبات للمبتدئين.' % BASE)
+          L.append('- [عن المشتل](%s/about.html): العنوان، المواعيد، والأقسام.' % BASE)
+          L.append('- [المقالات](%s/articles.html): مقالات عن العناية بالنباتات.' % BASE)
+          L.append('')
+          L.append('## معلومات')
+          L.append('- العنوان: الحديقة الدولية، ٧٤ عمارات عثمان، مدينة نصر، القاهرة.')
+          L.append('- التليفون والواتساب: 01110460148')
+          L.append('- المواعيد: كل يوم من ٩ ص إلى ٩ م')
+          L.append('- التوصيل: داخل القاهرة والجيزة، والرسوم تتأكد على واتساب حسب المنطقة')
+          L.append('- الدفع: كاش عند الاستلام')
+          L.append('')
+          L.append('## المنتجات')
+          for prod in p['products']:
+              L.append('- [%s](%s/p/%s.html): %d ج.م — %s' % (prod['n'], BASE, quote(prod['id']), prod['p'], prod['d'].split(chr(10))[0]))
+          L.append('')
+          open('llms.txt','w',encoding='utf-8').write(chr(10).join(L))
+          print('llms.txt lines:', len(L))
+
+          done = 0
+          for prod in p['products']:
+              fn = os.path.join('p', prod['id'] + '.html')
+              if not os.path.exists(fn):
+                  print('missing page:', fn); continue
+              h = open(fn, encoding='utf-8').read()
+              flat = prod['d'].replace(chr(10), ' ')
+              html_desc = '<br>'.join(prod['d'].split(chr(10)))
+              h = re.sub(r'<p class="desc">.*?</p>', lambda m: '<p class="desc">' + html_desc + '</p>', h, count=1, flags=re.S)
+              h = re.sub(r'(<meta name="description" content=")[^"]*(")', lambda m: m.group(1) + flat + m.group(2), h, count=1)
+              h = re.sub(r'(<meta property="og:description" content=")[^"]*(")', lambda m: m.group(1) + flat + m.group(2), h, count=1)
+              ld = json.dumps(prod['d'], ensure_ascii=False)
+              h = re.sub(r'<script type="application/ld\+json">\{[^<]*?"@type":"Product".*?</script>',
+                         lambda m: re.sub(r'"description":"[^"]*"', '"description":' + ld, m.group(0), count=1),
+                         h, count=1, flags=re.S)
+              open(fn,'w',encoding='utf-8').write(h)
+              done += 1
+          print('product pages updated:', done)
+
+          h = open('index.html', encoding='utf-8').read()
+          old = '<p class="muted"><a href="articles.html">المقالات</a></p>'
+          new = '<p class="muted"><a href="articles.html">المقالات</a> · <a href="faq.html">أسئلة شائعة</a> · <a href="about.html">عن المشتل</a></p>'
+          if 'faq.html' not in h and old in h:
+              h = h.replace(old, new, 1)
+              open('index.html','w',encoding='utf-8').write(h)
+              print('homepage footer links added')
+          else:
+              print('homepage footer patch skipped')
+
+          sm = open('sitemap.xml', encoding='utf-8').read()
+          add = ''
+          for u in ('faq.html','about.html'):
+              if u not in sm:
+                  add += '  <url><loc>%s/%s</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>' % (BASE, u) + chr(10)
+          if add:
+              sm = sm.replace('</urlset>', add + '</urlset>')
+              open('sitemap.xml','w',encoding='utf-8').write(sm)
+              print('sitemap updated')
+          else:
+              print('sitemap already has faq/about')
+          print('done')
+
+          PYEOF
+          echo "--- files"
+          ls -1 | head -20
+
+      - name: Commit preview
+        run: |
+          git config user.name 'preview-sync'
+          git config user.email 'actions@users.noreply.github.com'
+          git add -A
+          git commit -m 'preview: current shop + FAQ, about page, llms.txt, longer descriptions' || echo 'no changes'
+          git push
